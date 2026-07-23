@@ -1,0 +1,137 @@
+======================================================================
+PROJECT FORESIGHT — DATA QUALITY & EDA INSIGHT REPORT
+Generated : 2026-07-04 19:12:21
+Client    : NorthBay Living
+======================================================================
+
+1. RAW DATA PROFILE
+--------------------------------------------------
+
+  Table: sales_daily
+    Rows            : 138,126
+    Columns         : 6
+    Date range      : 2024-01-01 → 2025-12-30
+    Unique SKUs     : 200
+    Missing values  :
+      unit_price                   691  (0.5%)
+
+  Table: sku_master
+    Rows            : 204
+    Columns         : 6
+    Unique SKUs     : 200
+    Missing values  :
+
+  Table: calendar
+    Rows            : 730
+    Columns         : 6
+    Date range      : 2024-01-01 → 2025-12-30
+    Missing values  :
+      promo_event                  688  (94.2%)
+
+  Table: inventory_snapshots
+    Rows            : 21,000
+    Columns         : 6
+    Date range      : 2024-01-01 → 2025-12-29
+    Unique SKUs     : 200
+    Missing values  :
+      on_order_units               205  (1.0%)
+
+2. DATA QUALITY ISSUES FOUND & HOW THEY WERE HANDLED
+--------------------------------------------------
+
+  Issue 01 [GRAIN_DUPE] — sales_daily
+    550 duplicate grain rows (keys=['date', 'sku_id'])
+
+  Issue 02 [GRAIN_DUPE] — sku_master
+    4 duplicate grain rows (keys=['sku_id'])
+
+  Issue 03 [CLEAN] — sales_daily
+    Dropped 550 exact duplicate rows
+
+  Issue 04 [CLEAN] — sales_daily
+    Set 446 negative units_sold to 0 (returns miscoded as negative)
+
+  Issue 05 [CLEAN] — sales_daily
+    Imputed 689 null unit_price with per-SKU median (fallback: global median)
+
+  Issue 06 [CLEAN] — sku_master
+    Deduplicated 4 rows on sku_id — kept first occurrence
+
+  Issue 07 [CLEAN] — inventory_snapshots
+    Filled 205 null on_order_units with 0 (nothing on order assumption)
+
+3. CLEAN DATA PROFILE
+--------------------------------------------------
+
+  sales_daily
+    Rows (raw → clean) : 138,126 → 137,576  (Δ -550)
+    Remaining nulls    : 0
+
+  sku_master
+    Rows (raw → clean) : 204 → 200  (Δ -4)
+    Remaining nulls    : 0
+
+  calendar
+    Rows (raw → clean) : 730 → 730  (Δ +0)
+    Remaining nulls    : 0
+
+  inventory_snapshots
+    Rows (raw → clean) : 21,000 → 21,000  (Δ +0)
+    Remaining nulls    : 0
+
+4. BUSINESS INSIGHTS (from EDA on clean data)
+--------------------------------------------------
+
+  Insight 1 — Top 10 Revenue-Generating SKUs
+    NB-0067  Furnishings/Sofas                 ₹ 297,355,056
+    NB-0034  Bedding/Blankets              ₹ 262,837,194
+    NB-0030  Small Appliances/Kettles               ₹ 253,528,042
+    NB-0066  Small Appliances/Blenders              ₹ 248,974,950
+    NB-0148  Furnishings/Sofas                 ₹ 239,323,725
+    NB-0191  Bedding/Sheets                ₹ 232,648,108
+    NB-0171  Kitchen/Cookware              ₹ 223,889,075
+    NB-0063  Small Appliances/Fans                  ₹ 212,333,883
+    NB-0111  Furnishings/Storage               ₹ 210,591,330
+    NB-0190  Bedding/Sheets                ₹ 202,141,935
+
+  Insight 2 — Dead Stock (0 sales in last 30 days)
+    0 out of 200 SKUs had zero sales in the last 30 days
+    These are markdown/clearance candidates.
+
+  Insight 3 — Stockout Risk (current inventory)
+    112 SKU(s) are AT or BELOW their reorder point right now.
+    These need immediate replenishment review.
+
+  Insight 4 — Promotional Lift
+    Average daily units on promotion : 42.3
+    Average daily units off promotion: 24.2
+    Estimated promo lift             : +75%
+    Promotions must be included as features in the demand model.
+
+  Insight 5 — Revenue by Category
+    Furnishings          ₹3,465,505,805  (24.1%)
+    Bedding              ₹3,214,729,187  (22.3%)
+    Small Appliances     ₹2,932,719,760  (20.4%)
+    Decor                ₹2,619,811,520  (18.2%)
+    Kitchen              ₹2,175,384,193  (15.1%)
+
+5. ANALYSIS-READY DATASET SUMMARY
+--------------------------------------------------
+  Rows    : 137,576
+  Columns : 48
+  SKUs    : 200
+  Dates   : 2024-01-01 → 2025-12-30
+  Nulls   : 15,000  (in lag/rolling cols at start of series — expected)
+
+  Feature groups in final dataset:
+    Raw fields      : date, sku_id, units_sold, unit_price, revenue, promo_flag
+    SKU attributes  : category, subcategory, launch_date, unit_cost, list_price
+    Calendar        : week, month, season, is_holiday, day_of_week, is_weekend, quarter
+    Inventory       : on_hand_units, on_order_units, lead_time_days, reorder_point, total_available
+    Lag features    : lag_7d, lag_14d, lag_21d, lag_28d
+    Rolling stats   : roll_7d/14d/28d mean + std; roll_28d min/max
+    Derived         : days_since_launch, price_vs_list, margin_pct, days_of_cover, trend_days
+
+======================================================================
+END OF REPORT
+======================================================================
