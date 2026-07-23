@@ -1,11 +1,11 @@
 streamlit
-fastapi
-uvicorn
 pandas
 numpy
-scikit-learn
-joblib
 plotly
+scikit-learn
 matplotlib
+joblib
+fastapi
+uvicorn
 statsmodels
 lightgbm
